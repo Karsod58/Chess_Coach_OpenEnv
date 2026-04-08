@@ -183,19 +183,23 @@ def run_episode(llm: OpenAI, task: dict) -> dict:
 
     log_start(task=task["name"], env=BENCHMARK, model=MODEL_NAME)
 
-    # Fresh env connection per task — use .sync() wrapper for synchronous usage
-    with ChessCoachEnv(base_url=ENV_BASE_URL).sync() as env:
-        try:
-            result = env.reset()
+    try:
+        # Support both .sync() wrapper and direct context manager
+        env_instance = ChessCoachEnv(base_url=ENV_BASE_URL)
+        ctx = env_instance.sync() if hasattr(env_instance, "sync") else env_instance
+
+        with ctx as env:
+            obs = env.reset()
+            # reset() may return StepResult or raw observation depending on version
+            done = getattr(obs, "done", False)
 
             for step in range(1, MAX_STEPS + 1):
-                if result.done:
+                if done:
                     break
 
                 # LLM generates explanation (logged for training signal)
                 get_agent_explanation(llm, task, step, history)
 
-                # Build and send the action
                 action = CoachAction(
                     fen=task["fen"],
                     move_played=task.get("move_played"),
@@ -207,7 +211,9 @@ def run_episode(llm: OpenAI, task: dict) -> dict:
 
                 reward = result.reward or 0.0
                 done = result.done
-                explanation = result.observation.explanation
+                # observation may be nested or flat depending on openenv version
+                obs_obj = getattr(result, "observation", result)
+                explanation = getattr(obs_obj, "explanation", "")
 
                 rewards.append(reward)
                 steps_taken = step
@@ -225,8 +231,9 @@ def run_episode(llm: OpenAI, task: dict) -> dict:
                 if done:
                     break
 
-        except Exception as e:
-            print(f"[DEBUG] Episode error: {e}", flush=True)
+    except Exception as e:
+        print(f"[DEBUG] Episode error: {e}", flush=True)
+        log_step(step=steps_taken + 1, action="error", reward=0.0, done=True, error=str(e))
 
     score = min(max(max(rewards) if rewards else 0.0, 0.0), 1.0)
     success = score >= SUCCESS_SCORE_THRESHOLD
