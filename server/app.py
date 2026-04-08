@@ -68,6 +68,12 @@ TASKS = [
 ]
 
 
+@app.get("/")
+async def root():
+    """Health check / root endpoint."""
+    return JSONResponse({"status": "ok", "env": "chess-coach-env", "version": "1.0.0"})
+
+
 @app.get("/tasks")
 async def get_tasks():
     """Returns the list of tasks and action schemas. Required by hackathon spec."""
