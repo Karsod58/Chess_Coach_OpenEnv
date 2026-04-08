@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from openenv.core.env_server import create_app
-from .chess_coach_env_environment import ChessCoachEnvironment
+from .chess_coach_env import ChessCoachEnvironment
 from .models import CoachAction, CoachObservation
 
 # Create the standard OpenEnv app
