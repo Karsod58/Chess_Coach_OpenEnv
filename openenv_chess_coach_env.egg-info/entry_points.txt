@@ -1,0 +1,2 @@
+[console_scripts]
+server = chess_coach_env.server.app:main

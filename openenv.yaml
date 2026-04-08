@@ -1,0 +1,46 @@
+name: chess-coach-env
+version: "1.0.0"
+description: >
+  Chess coaching RL environment. An LLM agent learns to explain best moves,
+  detect sacrifice opportunities, and review full games. Trains agents to
+  TEACH chess, not just play it. Powered by the moonfish engine (~2000 Elo)
+  and adapts coaching depth to the player's Elo rating.
+
+author: openenv-hackathon
+license: MIT
+
+tasks:
+  - id: explain_best_move
+    difficulty: easy
+    description: >
+      Given a chess position in FEN notation, identify and explain the engine's
+      best move in language appropriate for the player's Elo level.
+    expected_score_range: [0.0, 1.0]
+
+  - id: sacrifice_detection
+    difficulty: medium
+    description: >
+      Detect whether a tactical sacrifice opportunity exists in the position.
+      If yes, explain what piece is given up and what compensation is gained.
+      If no, explain the correct continuation instead.
+    expected_score_range: [0.0, 1.0]
+
+  - id: game_review
+    difficulty: hard
+    description: >
+      Given a full game in SAN notation, analyse it and identify the 3 most
+      critical mistakes. For each mistake, name the incorrect move, explain
+      why it is bad, and suggest the correct alternative.
+    expected_score_range: [0.0, 1.0]
+
+tags:
+  - chess
+  - coaching
+  - education
+  - tactical-analysis
+  - game-review
+  - real-world
+
+# HF Space metadata (required for deployment)
+sdk: docker
+app_port: 7860
