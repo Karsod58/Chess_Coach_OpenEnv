@@ -35,7 +35,7 @@ def grade_task1_best_move(
     elif engine_score_cp > 0:
         score += 0.1
 
-    return min(1.0, score)
+    return round(min(0.999, max(0.001, score)), 4)
 
 
 def grade_task2_sacrifice_detection(
@@ -53,9 +53,9 @@ def grade_task2_sacrifice_detection(
     mentions_sacrifice = any(kw in explanation.lower() for kw in sacrifice_keywords)
 
     if sacrifice_actually_exists and mentions_sacrifice:
-        return 1.0
+        return 0.999
     elif sacrifice_actually_exists and not mentions_sacrifice:
-        return 0.0  # missed the sacrifice
+        return 0.001  # missed the sacrifice
     elif not sacrifice_actually_exists and not mentions_sacrifice:
         return 0.8  # correctly didn't hallucinate a sacrifice
     else:
@@ -71,7 +71,7 @@ def grade_task3_game_review(
     Scores based on move mentions and quality indicators in the explanation.
     """
     if not explanation or not explanation.strip():
-        return 0.0
+        return 0.001
 
     # Check how many game moves are mentioned in the explanation
     mentioned = sum(1 for move in game_moves if move in explanation)
@@ -87,7 +87,7 @@ def grade_task3_game_review(
     san_count = len(re.findall(san_pattern, explanation))
     specificity_bonus = min(0.1, san_count * 0.02)
 
-    return min(1.0, base_score + keyword_bonus + specificity_bonus)
+    return round(min(0.999, max(0.001, base_score + keyword_bonus + specificity_bonus)), 4)
 
 
 def _get_piece_value(board: chess.Board, square: int) -> int:

@@ -99,4 +99,4 @@ def calculate_reward(
     if any(explanation.lower().startswith(f) for f in filler_starts):
         reward -= 0.05
 
-    return round(min(1.0, max(0.0, reward)), 4)
+    return round(min(0.999, max(0.001, reward)), 4)
