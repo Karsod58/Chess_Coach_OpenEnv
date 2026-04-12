@@ -36,9 +36,13 @@ from chess_coach_env import ChessCoachEnv, CoachAction
 
 # ── Environment variables ─────────────────────────────────────────────────────
 ENV_BASE_URL  = os.getenv("ENV_BASE_URL", "http://localhost:7860")
-API_KEY       = os.getenv("HF_TOKEN") or os.getenv("API_KEY")
+HF_TOKEN      = os.getenv("HF_TOKEN")
+API_KEY       = HF_TOKEN or os.getenv("API_KEY")
 API_BASE_URL  = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
 MODEL_NAME    = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
+
+if HF_TOKEN is None:
+    raise ValueError("HF_TOKEN environment variable is required")
 BENCHMARK     = "chess_coach"
 MAX_STEPS     = 3
 TEMPERATURE   = 0.4
@@ -94,11 +98,10 @@ def log_step(step: int, action: str, reward: float, done: bool, error: Optional[
     )
 
 
-def log_end(success: bool, steps: int, score: float, rewards: List[float]) -> None:
+def log_end(success: bool, steps: int, rewards: List[float]) -> None:
     rewards_str = ",".join(f"{r:.2f}" for r in rewards)
     print(
-        f"[END] success={str(success).lower()} steps={steps} "
-        f"score={score:.3f} rewards={rewards_str}",
+        f"[END] success={str(success).lower()} steps={steps} rewards={rewards_str}",
         flush=True,
     )
 
@@ -237,7 +240,7 @@ def run_episode(llm: OpenAI, task: dict) -> dict:
 
     score = min(max(max(rewards) if rewards else 0.0, 0.0), 1.0)
     success = score >= SUCCESS_SCORE_THRESHOLD
-    log_end(success=success, steps=steps_taken, score=score, rewards=rewards)
+    log_end(success=success, steps=steps_taken, rewards=rewards)
 
     return {"task": task["name"], "success": success, "steps": steps_taken,
             "score": score, "rewards": rewards}
@@ -250,7 +253,12 @@ def main() -> None:
     all_results = []
 
     for task in TASKS:
-        result = run_episode(llm, task)
+        try:
+            result = run_episode(llm, task)
+        except Exception as e:
+            print(f"[DEBUG] Task {task['name']} failed: {e}", flush=True)
+            log_end(success=False, steps=0, rewards=[])
+            result = {"task": task["name"], "success": False, "steps": 0, "score": 0.0, "rewards": []}
         all_results.append(result)
 
     print("\n[SUMMARY]", flush=True)
