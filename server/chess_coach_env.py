@@ -63,7 +63,7 @@ class ChessCoachEnvironment(Environment):
             sacrifice_found=False,
             alternative_move=None,
             done=False,
-            reward=0.0,
+            reward=0.001,
         )
 
     def step(self, action: CoachAction) -> CoachObservation:
@@ -144,6 +144,7 @@ class ChessCoachEnvironment(Environment):
             mistake_detected=mistake_detected,
             task=action.task,
         )
+        reward = round(min(0.999, max(0.001, reward)), 4)
         self._state.total_reward += reward
 
         # Episode ends after 20 steps or on game_review (single-step task)
@@ -183,8 +184,8 @@ class ChessCoachEnvironment(Environment):
             # Fallback: pick first legal move
             moves = list(board.legal_moves)
             if moves:
-                return moves[0].uci(), 0.0
-            return "0000", 0.0
+                return moves[0].uci(), 0.001
+            return "0000", 0.001
 
     def _evaluate_position(self, board: chess.Board) -> float:
         """Score a position after a move has been played."""
@@ -192,7 +193,7 @@ class ChessCoachEnvironment(Environment):
             import moonfish
             return float(moonfish.evaluate(board))
         except Exception:
-            return 0.0
+            return 0.001
 
     def _detect_sacrifice(self, board: chess.Board, best_uci: str) -> bool:
         """
@@ -280,8 +281,8 @@ class ChessCoachEnvironment(Environment):
         return CoachObservation(
             best_move_uci="0000",
             best_move_san="--",
-            engine_score_cp=0.0,
+            engine_score_cp=0.001,
             explanation=f"Error: {msg}",
             done=True,
-            reward=0.0,
+            reward=0.001,
         )
