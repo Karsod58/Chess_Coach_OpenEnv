@@ -212,8 +212,8 @@ def run_episode(llm: OpenAI, task: dict) -> dict:
                 )
                 result = env.step(action)
 
-                reward = float(result.reward) if result.reward is not None else 0.001
-        reward = round(min(0.999, max(0.001, reward)), 4)
+                reward = float(result.reward) if result.reward is not None else 0.01
+                reward = round(min(0.999, max(0.01, reward)), 4)
                 done = result.done
                 # observation may be nested or flat depending on openenv version
                 obs_obj = getattr(result, "observation", result)
