@@ -99,7 +99,7 @@ async def run_grader(request: Request):
     if task == "explain_best_move":
         score = grade_task1_best_move(
             best_move_uci=obs.get("best_move_uci", ""),
-            engine_score_cp=obs.get("engine_score_cp", 0.0),
+            engine_score_cp=obs.get("engine_score_cp", 0.001),
             explanation=obs.get("explanation", ""),
         )
     elif task == "sacrifice_detection":
@@ -113,7 +113,8 @@ async def run_grader(request: Request):
             game_moves=gt.get("game_moves", []),
         )
 
-    return JSONResponse({"task": task, "score": score, "range": [0.0, 1.0]})
+    score = round(min(0.999, max(0.001, float(score))), 4)
+    return JSONResponse({"task": task, "score": score, "range": [0.001, 0.999]})
 
 
 @app.get("/baseline")

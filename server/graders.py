@@ -18,7 +18,7 @@ def grade_task1_best_move(
     - Rewards higher engine scores (better positions)
     - Partial credit for mentioning chess concepts
     """
-    score = 0.0
+    score = 0.001
 
     # Check if explanation mentions a move in SAN or UCI format
     san_pattern = r'\b([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8][+#=QRBN]?|O-O-O|O-O)\b'
