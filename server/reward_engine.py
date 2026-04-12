@@ -29,7 +29,7 @@ def calculate_reward(
     -------
     float: reward in [0.0, 1.0]
     """
-    reward = 0.0
+    reward = 0.001
 
     # ── Base: grader score (60% weight) ─────────────────────────────────────
     reward += grade * 0.60

@@ -258,7 +258,7 @@ def main() -> None:
         except Exception as e:
             print(f"[DEBUG] Task {task['name']} failed: {e}", flush=True)
             log_end(success=False, steps=0, rewards=[])
-            result = {"task": task["name"], "success": False, "steps": 0, "score": 0.0, "rewards": []}
+            result = {"task": task["name"], "success": False, "steps": 0, "score": 0.001, "rewards": []}
         all_results.append(result)
 
     print("\n[SUMMARY]", flush=True)

@@ -54,17 +54,17 @@ class ChessCoachEnv(
         observation = CoachObservation(
             best_move_uci=obs_data.get("best_move_uci", "0000"),
             best_move_san=obs_data.get("best_move_san", "--"),
-            engine_score_cp=obs_data.get("engine_score_cp", 0.0),
+            engine_score_cp=obs_data.get("engine_score_cp", 0.001),
             explanation=obs_data.get("explanation", ""),
             mistake_detected=obs_data.get("mistake_detected", False),
             sacrifice_found=obs_data.get("sacrifice_found", False),
             alternative_move=obs_data.get("alternative_move"),
             done=payload.get("done", False),
-            reward=payload.get("reward", 0.0),
+            reward=payload.get("reward", 0.001),
         )
         return StepResult(
             observation=observation,
-            reward=payload.get("reward", 0.0),
+            reward=payload.get("reward", 0.001),
             done=payload.get("done", False),
         )
 
