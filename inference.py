@@ -236,9 +236,9 @@ def run_episode(llm: OpenAI, task: dict) -> dict:
 
     except Exception as e:
         print(f"[DEBUG] Episode error: {e}", flush=True)
-        log_step(step=steps_taken + 1, action="error", reward=0.0, done=True, error=str(e))
+        log_step(step=steps_taken + 1, action="error", reward=0.001, done=True, error=str(e))
 
-    score = min(max(max(rewards) if rewards else 0.0, 0.0), 1.0)
+    score = round(min(0.999, max(max(rewards) if rewards else 0.001, 0.001)), 4)
     success = score >= SUCCESS_SCORE_THRESHOLD
     log_end(success=success, steps=steps_taken, rewards=rewards)
 

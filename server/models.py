@@ -64,7 +64,7 @@ class CoachObservation(Observation):
         description="Better move in SAN notation when a mistake was made."
     )
     done: bool = Field(default=False)
-    reward: float = Field(default=0.0)
+    reward: float = Field(default=0.001)
 
 
 class CoachState(State):
@@ -75,4 +75,4 @@ class CoachState(State):
     current_task: str = "explain_best_move"
     player_elo: int = 800
     moves_history: List[str] = Field(default_factory=list)
-    total_reward: float = 0.0
+    total_reward: float = 0.001
