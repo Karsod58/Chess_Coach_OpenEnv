@@ -212,7 +212,8 @@ def run_episode(llm: OpenAI, task: dict) -> dict:
                 )
                 result = env.step(action)
 
-                reward = result.reward or 0.0
+                reward = float(result.reward) if result.reward is not None else 0.001
+                reward = round(min(0.999, max(0.001, reward)), 4)
                 done = result.done
                 # observation may be nested or flat depending on openenv version
                 obs_obj = getattr(result, "observation", result)
@@ -257,8 +258,8 @@ def main() -> None:
             result = run_episode(llm, task)
         except Exception as e:
             print(f"[DEBUG] Task {task['name']} failed: {e}", flush=True)
-            log_end(success=False, steps=0, rewards=[])
-            result = {"task": task["name"], "success": False, "steps": 0, "score": 0.001, "rewards": []}
+            log_end(success=False, steps=0, rewards=[0.001])
+            result = {"task": task["name"], "success": False, "steps": 0, "score": 0.001, "rewards": [0.001]}
         all_results.append(result)
 
     print("\n[SUMMARY]", flush=True)
